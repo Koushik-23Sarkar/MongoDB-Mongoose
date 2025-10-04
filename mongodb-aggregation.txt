@@ -1,0 +1,296 @@
+{
+	$group: {	// if you wants to apply any methods to all the documents use "$group".
+		_id: "$gender" // you can give any field inside the "".	// based on the unique values of that field it will create documents.
+		
+		averageAge: {	// It will calculate averageAge based on the all "age" fields.
+			$avg: "$age"
+		}
+	}
+}
+
+
+
+
+
+
+
+
+(Q) List the top 5 most common favorite fruits among people? 
+	(at the top level, we have "favoriteFruit" field)
+
+ 
+{
+	$group: {
+		_id: "$favoriteFruit",
+		count: {	// everytime you see "banana" or "apple" in the "favoriteFruit" field, add 1 in the "count" field.
+			$sum: 1
+		}
+	},
+	{
+		$sort: {
+			count: -1
+				\__ based on "count" field, you sort the documents.
+		}
+	},
+	{
+		$limit: 5	
+	}
+}
+
+
+
+
+
+(Q)  Find the total number of males and females. 
+	(every documents has a gender field which value either "male" or "female")
+
+{
+	$group: {
+		_id: "$gender",
+		count: {
+			$sum: 1,
+		}
+	}
+}
+
+
+
+
+(Q)  which country has the highest number of registered users?
+	(	company.location.country  field we have in the field )
+
+
+{
+	$group: {
+		_id: "$company.location.country",
+		userCount; {
+			$sum: 1
+		}
+	},
+	{
+		$sort: {
+			userCount: -1;
+		}
+	},
+	{
+		$limit: 1
+	}
+}
+
+
+
+
+(Q) What is the avarage number of tags per user?
+	(tags: Array)
+
+
+{	// when you are dealing with array, first unwind/spread that array. 
+	$unwind: {	// let array have 3  values inside the array, for every 3 values in the array, we will get 3 different docuemnt.
+
+		path: "$tags"	// path of that array	
+	},
+	{
+		$group:{
+			_id: "$_id",
+			numberOfTags: {$sum: 1}
+		}
+	},
+	{
+		$group:{
+			_id: null,
+			avgNumberOfTags: {$avg: "$numberOfTags"}
+		}
+	}
+}
+
+
+	
+	
+(Q) What is the avarage number of tags per user?
+	(tags: Array)
+
+{
+	$addFields:{
+		numberOfTags: {
+			$size: {$ifNull: ["$tags", []]}
+		}
+	},
+	{
+		$group: {
+			_id: null,
+			avgNumberOfTags {$avg: "$numberOfTags"}
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+(Q) How many users have  'enim' as one of their tags ?
+	
+
+
+{
+	{
+		$match: {
+			tags: "enim"
+		}
+	},
+	{
+		$count: "userWithEnimTag"	// creates "userWithEnimTag" field and store number of documents. 
+	}
+}
+
+
+
+
+
+
+(Q) What are the names and age of users who are inactive and have "velit" as a tag ?
+		(inactive field and tags: Array we have)
+
+
+{
+	$match: {
+		isAction: false,
+		tags: "velit"
+	},
+},
+{
+	$project: {
+		name: 1,
+		age: 1
+	}
+}
+
+
+
+
+
+
+(Q) Who has registered the most recently ?
+		(we have “registered” field at the top level)
+
+
+	{
+		{
+			$sort: {	
+				registered: -1	//sort the whole documents based on "registered" field
+			}
+		},
+		{
+			$limit: 4
+		},
+
+		{
+			$project: {
+				name: 1,
+				registered: 1,
+				favoriteFruit: 1
+			}
+		}
+		
+	}
+
+
+
+
+
+
+
+
+(Q) Categorize users by their favorite fruit.
+	(we have “favoriteFruit” field at the top level)
+
+{
+	{
+		$group:{
+			_id: “$favoriteFruit”,
+			users: {$push: “$name” }
+		}
+	}
+}
+
+	
+
+
+
+
+
+
+(Q) How many users have ‘ads’ as the second tag in their list of tags?
+
+{
+	{
+		$match: {
+			“tags.1”: “ads”
+		}
+	},
+	{
+		$count: “secondTags”
+	}
+}
+
+
+
+
+
+
+
+
+
+(Q) find users who have “enim” and “id” as their tags.
+	
+{
+	{
+		$match: {
+			tags: {$all: [”enim”,”id”]}
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+(Q) List all companies located in the USA with their corresponding user count.
+	(company.location.country field in the documents)
+
+{
+	{
+		$match: {
+			“company.location.country”: “USA”
+		}
+	},
+	{
+		$group:{
+			_id: null,
+			userCount: {$sum:1}
+		}
+	}
+}
+
+
+
+
+
+
+
+(Q)
+
+
+
+
+
+
+
+
